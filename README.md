@@ -47,6 +47,11 @@ untouched. The staging page links onward to those existing paths, so nothing bre
 - **Label:** "IWSDK-patterned" on-page. This page follows IWSDK interaction patterns
   only — it does **not** import `@iwsdk/core` and is **not** "built with IWSDK".
 - **Explore section** preserves all 12 links from the live agi.lease home page.
+- **Destinations section (added 2026-11-07, Phase 2):** the Holodeck's 8 districts
+  / 111 halls (verbatim from `my-fabric/holodeck.json`, collection §4.9) as
+  collapsible per-district lists, plus the 11 simulator names, with the
+  cyan/amber course-state note and a link into the worlds-3d Holodeck player.
+  The deck itself lives in worlds-3d, not on this page.
 - **Honest-status section:** SmartCiti.X is proposed, not incorporated/funded/offered;
   no residency, venue, price, date, or partner is stated or implied.
 
@@ -72,6 +77,23 @@ NOT verified — needs Mike's devices, do not claim otherwise:
 - **Real mobile rendering/touch:** needs a real phone/tablet (touch, pinch, performance).
 - **Real VR headset:** no Quest test was done. The WebXR code path is written and
   capability-checked, but unproven on hardware.
+
+## UI controls — close / minimise / size / hide-all (2026-11-07, local only)
+
+Every panel (WorldForge intro overlay, scene status pill, district card,
+Guided path, Three ways to enter) now has × close, – minimise (collapsed
+header bar), and ⤢ size cycle (S/M/L) — except the one-line status pill,
+which has minimise + close only (size is not sensible there). A global
+"👁 Hide UI (H)" floating button (bottom-right, thumb-reachable) and H key
+hide all panels at once for a clear view, leaving a restore bar with "Show
+all panels" and one button per hidden panel. Tapping a building/sim/district/
+advisor re-opens the district card; mode pills re-open the modes section
+before scrolling to it. Status text now updates inside the pill's body so it
+never wipes its controls. Verified: `node --check app.js` clean, stub-DOM
+smoke test 13/13 PASS (close/minimise/size/hide-all/H, incl. H ignored
+inside inputs), HTML tag balance clean, page + assets serve 200 locally.
+Real rendering / touch / Quest still needs Mike's devices — nothing about
+the 3D scene, steps, flyover, or XR entry changed.
 
 ## Blocked / open
 

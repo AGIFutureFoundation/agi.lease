@@ -17,6 +17,7 @@
       <li><a href="#guide">Guided path</a></li>
       <li><a href="#modes">Ways to enter</a></li>
       <li><a href="#explore">Explore</a></li>
+      <li><a href="#destinations">Destinations</a></li>
       <li><a class="nav-cta" href="https://agifuturefoundation.github.io/worlds-3d/">Enter the Holodeck ↗</a></li>
     </ul>
   </nav>
@@ -33,7 +34,9 @@
            Everything below still works — take the guided path or jump straight into the Holodeck.</p>
         <p><a class="btn btn-primary" href="https://agifuturefoundation.github.io/worlds-3d/">Enter the Holodeck ↗</a></p>
       </div>
-      <div class="scene-overlay">
+      <div class="scene-overlay" data-ui-panel data-panel-label="WorldForge intro">
+        <div class="panel-header"><span class="panel-title">WorldForge intro</span><span class="panel-controls"><button type="button" data-ui-size aria-label="Change intro size" title="Change size (small / medium / large)">⤢</button><button type="button" data-ui-min aria-label="Minimise WorldForge intro" title="Minimise">–</button><button type="button" data-ui-close aria-label="Close WorldForge intro" title="Close">×</button></span></div>
+        <div class="panel-body">
         <p class="eyebrow">agi.lease · SmartCiti.X WorldForge</p>
         <h1 id="hero-title">Step inside the WorldForge.</h1>
         <p class="lede">The entry to the SmartCiti.X Holodeck and learner world.
@@ -44,21 +47,25 @@
           <button type="button" class="pill" data-mode="vr">🥽 VR headset</button>
         </div>
         <p class="mode-hint" id="mode-hint">Desktop: drag to orbit · scroll to zoom · click a building to identify its district.</p>
+        </div>
       </div>
-      <div class="scene-status" id="scene-status" role="status">Loading the world…</div>
+      <div class="scene-status" id="scene-status" role="status" data-ui-panel data-panel-label="Scene status"><span class="panel-body">Loading the world…</span><span class="panel-controls"><button type="button" data-ui-min aria-label="Minimise scene status" title="Minimise">–</button><button type="button" data-ui-close aria-label="Close scene status" title="Close">×</button></span></div>
     </div>
 
-    <div class="info-card" id="district-card" hidden>
-      <button type="button" class="info-close" id="district-close" aria-label="Close district info">×</button>
+    <div class="info-card" id="district-card" hidden data-ui-panel data-panel-label="District info">
+      <div class="panel-header"><span class="panel-title">District info</span><span class="panel-controls"><button type="button" data-ui-size aria-label="Change district card size" title="Change size (small / medium / large)">⤢</button><button type="button" data-ui-min aria-label="Minimise district info" title="Minimise">–</button><button type="button" class="info-close" id="district-close" data-ui-close aria-label="Close district info">×</button></span></div>
+      <div class="panel-body">
       <h2 id="district-name">District</h2>
       <p id="district-text"></p>
+      </div>
     </div>
   </section>
 
   <!-- ============ GUIDED PATH: 3 STEPS ============ -->
-  <section class="guide" id="guide" aria-labelledby="guide-title">
-    <h2 id="guide-title">Your guided path — three steps in</h2>
-    <p class="section-sub">No account, no download. Each step takes seconds.</p>
+  <section class="guide" id="guide" aria-labelledby="guide-title" data-ui-panel data-panel-label="Guided path">
+    <h2 id="guide-title">Your guided path — three steps in <span class="panel-controls" style="float:right"><button type="button" data-ui-size aria-label="Change guided path size" title="Change size (small / medium / large)">⤢</button><button type="button" data-ui-min aria-label="Minimise guided path" title="Minimise">–</button><button type="button" data-ui-close aria-label="Close guided path" title="Close">×</button></span></h2>
+    <p class="section-sub">No account, no download. Each step takes seconds. Press <strong>H</strong> to hide all panels for a clear view of the world (press again to bring them back).</p>
+    <div class="panel-body">
     <ol class="steps">
       <li class="step" id="step-1">
         <span class="step-num" aria-hidden="true">1</span>
@@ -71,7 +78,9 @@
         <span class="step-num" aria-hidden="true">2</span>
         <h3>Meet the guide</h3>
         <p>Follow the glowing guide orb. It marks the path through the city and waits at the
-           Holodeck gate, ready to walk you in.</p>
+           Holodeck gate, ready to walk you in. Nine green advisor orbs line the path — tap one
+           to meet its advisor — and the cyan Simulator Yard and gold district markers wait at
+           the gate end.</p>
         <button type="button" class="btn" data-step="2">✦ Meet the guide</button>
       </li>
       <li class="step" id="step-3">
@@ -82,11 +91,13 @@
         <a class="btn btn-primary" href="https://agifuturefoundation.github.io/worlds-3d/">Enter the Holodeck ↗</a>
       </li>
     </ol>
+    </div>
   </section>
 
   <!-- ============ THREE MODES ============ -->
-  <section class="modes" id="modes" aria-labelledby="modes-title">
-    <h2 id="modes-title">Three ways to enter</h2>
+  <section class="modes" id="modes" aria-labelledby="modes-title" data-ui-panel data-panel-label="Three ways to enter">
+    <h2 id="modes-title">Three ways to enter <span class="panel-controls" style="float:right"><button type="button" data-ui-size aria-label="Change modes size" title="Change size (small / medium / large)">⤢</button><button type="button" data-ui-min aria-label="Minimise three ways to enter" title="Minimise">–</button><button type="button" data-ui-close aria-label="Close three ways to enter" title="Close">×</button></span></h2>
+    <div class="panel-body">
     <div class="mode-grid">
       <article class="mode-card" id="mode-vr">
         <h3>🥽 VR headset</h3>
@@ -112,11 +123,12 @@
         <h3>📱 Mobile (touch)</h3>
         <p>On phones and tablets the same scene runs touch-first: one finger drags to look
            around, pinch zooms, and a tap on a building identifies its district.
-           Big buttons, responsive layout, and a light scene (one instanced building mesh,
+           Big buttons, responsive layout, and a light scene (instanced buildings and markers,
            capped pixel ratio) keep it smooth on mobile GPUs.</p>
         <p class="mode-fact">Real mobile rendering still needs a real phone — see the
            verification note below.</p>
       </article>
+    </div>
     </div>
   </section>
 
@@ -140,6 +152,94 @@
     </ul>
   </section>
 
+  <!-- ============ DESTINATIONS: HOLODECK DISTRICTS + SIMS ============ -->
+  <section class="dest" id="destinations" aria-labelledby="dest-title">
+    <h2 id="dest-title">Destinations — the Holodeck, district by district</h2>
+    <p class="section-sub">The SmartCiti.X Holodeck puts all 8 districts and 111 union halls of the Trade Craft Academy on one deck. Each hall is a model built from its real room plan. Open a district to see its halls, then step into the Holodeck in worlds-3d.</p>
+    <p><a class="btn btn-primary" href="https://agifuturefoundation.github.io/worlds-3d/player.html?world=smartciti-holodeck">Enter the Holodeck in worlds-3d ↗</a></p>
+    <p class="section-sub">Course state: a strip along the front of each hall shows its course state — cyan means real training stations back the course (11 halls), amber means a draft outline (100 halls). Rooms are tinted by skill strand.</p>
+    <details>
+      <summary>Structural District <span>· 12 halls</span></summary>
+      <ul>
+        <li>Ironworkers</li><li>Welding Trades</li><li>Boilermakers</li><li>Millwrights</li><li>Riggers &amp; Signalpersons</li><li>Crane Operators</li><li>Steel Erectors</li><li>Structural Fabricators</li><li>Shipfitters</li><li>Metal Deck Installers</li><li>Precast Erectors</li><li>Piling Crews</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Envelope &amp; Finish District <span>· 21 halls</span></summary>
+      <ul>
+        <li>Carpenters</li><li>Drywall Finishers</li><li>Glaziers</li><li>Roofers &amp; Waterproofers</li><li>Bricklayers &amp; Allied Craft</li><li>Cement Masons</li><li>Floor Coverers</li><li>Painters &amp; Allied Trades</li><li>Heat &amp; Frost Insulators</li><li>Plasterers</li><li>Terrazzo Workers</li><li>Tile Setters</li><li>Lathers &amp; Metal Framers</li><li>Curtain Wall Erectors</li><li>Below-Grade Waterproofers</li><li>Firestop Installers</li><li>Acoustic Specialists</li><li>Rainscreen Cladding Fitters</li><li>Masonry Restoration</li><li>Stone Carvers</li><li>Architectural Glaziers</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Building Systems District <span>· 18 halls</span></summary>
+      <ul>
+        <li>Electrical Workers</li><li>Plumbers &amp; Pipefitters</li><li>HVAC/R Technicians</li><li>Sheet Metal Workers</li><li>Fire Sprinkler Fitters</li><li>Elevator Constructors</li><li>Building Automation Techs</li><li>Fire Alarm Technicians</li><li>Security Systems Installers</li><li>Structured Cabling Techs</li><li>Fiber Splicers</li><li>Data Centre Technicians</li><li>Instrumentation Technicians</li><li>PLC &amp; Controls Technicians</li><li>Industrial Robotics Techs</li><li>Automation Integrators</li><li>Cleanroom Trades</li><li>Medical Gas Installers</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Energy &amp; Utilities District <span>· 17 halls</span></summary>
+      <ul>
+        <li>Utility Line Workers</li><li>Solar Installers</li><li>Wind Turbine Technicians</li><li>Substation Technicians</li><li>Cable Splicers</li><li>Meter Technicians</li><li>Gas Distribution Fitters</li><li>Water Distribution Fitters</li><li>Wastewater Operators</li><li>Nuclear Plant Trades</li><li>Hydro Plant Trades</li><li>Geothermal Technicians</li><li>Battery Storage Technicians</li><li>EV Charging Installers</li><li>Hydrogen Systems Trades</li><li>Transmission Linemen</li><li>District Energy Operators</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Earthworks &amp; Plant District <span>· 12 halls</span></summary>
+      <ul>
+        <li>Operating Engineers</li><li>Heavy Equipment Technicians</li><li>Laborers</li><li>Demolition Workers</li><li>Teamsters</li><li>Scaffold Erectors</li><li>Grounds &amp; Landscape</li><li>Shoring &amp; Underpinning</li><li>Concrete Pump Operators</li><li>Post-Tension Technicians</li><li>Drillers &amp; Blasters</li><li>Underground Miners</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Heavy Industry District <span>· 10 halls</span></summary>
+      <ul>
+        <li>Refractory Masons</li><li>Pipeline Trades</li><li>Tank Erectors</li><li>Marine Pipefitters</li><li>Commercial Divers</li><li>Smelter Operators</li><li>Foundry Workers</li><li>Machinists</li><li>Tool &amp; Die Makers</li><li>Platers &amp; Coaters</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Transport &amp; Mobility District <span>· 10 halls</span></summary>
+      <ul>
+        <li>Rail Track Workers</li><li>Rail Signal Technicians</li><li>Overhead Catenary Linemen</li><li>Transit Vehicle Technicians</li><li>Aviation Ground Support</li><li>Airfield Trades</li><li>Port Crane Technicians</li><li>Marine Terminal Operators</li><li>Fleet Diesel Technicians</li><li>Bridge Inspection Crews</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Survey, Safety &amp; Environment District <span>· 11 halls</span></summary>
+      <ul>
+        <li>Construction Surveyors</li><li>Hazmat &amp; Environmental</li><li>Asbestos Abatement Workers</li><li>Lead Abatement Workers</li><li>Mould Remediation Techs</li><li>Spill Response Technicians</li><li>Confined Space Rescue</li><li>High-Angle Rescue</li><li>Site Safety Coordinators</li><li>Industrial Cleaning Crews</li><li>Aerial Survey Operators</li>
+      </ul>
+    </details>
+    <h3>The 11 simulators</h3>
+    <p class="section-sub">Eleven operable training seats in the Simulator Yard at the centre of the Holodeck, each with a scripted reference operator.</p>
+    <ul>
+      <li>Tower Crane Lift</li><li>Excavator Trench Cut</li><li>Forklift Yard Run</li><li>Weld Bead Run</li><li>Scaffold Bay Build</li><li>Rigging Signal Call</li><li>Load Chart Judgment</li><li>Pressure Washer Surface Clean</li><li>Airless Paint Sprayer Finish</li><li>Boom Lift Basket Work</li><li>Overhead Crane Shop Move</li>
+    </ul>
+    <p class="section-sub">Hall and simulator names are from the Holodeck fabric (<code>my-fabric/holodeck.json</code>). The Holodeck is proposed work — SmartCiti.X is not incorporated, funded, or offered — and the deck itself lives in worlds-3d, not on this page.</p>
+  </section>
+
+  <!-- ============ HOW THE CITY IS BUILT ============ -->
+  <section class="dest" id="built" aria-labelledby="built-title">
+    <h2 id="built-title">How the city is built — the building-kit vocabulary</h2>
+    <p class="section-sub">The magic-window city above is built from the Trade Craft Academy's low-poly building kit — the same vocabulary the Holodeck halls are assembled from. In the scene you can see it working: bollards line the guide path and an entrance stoop sits at the Holodeck gate. Tap the cyan Simulator Yard markers, the gold district markers at the gate, or the green advisor orbs along the path to meet each one.</p>
+    <h3>The 18 kit pieces</h3>
+    <p class="section-sub">43 primitives (36 boxes + 7 cylinders), 12–72 triangles per piece (median 34; the whole vocabulary 556 triangles). A hall envelope is 12.0 m wide, 6 + (depth % 3) × 0.7 m high, with its door toward local −z. Measured reference: one residential city block, 21,893 triangles / 93 meshes.</p>
+    <ul>
+      <li>Entrance stoop</li><li>Entrance tread</li><li>Kerb run</li><li>Parapet coping run</li><li>Parapet corner block</li><li>Eaves gutter</li><li>Downpipe run</li><li>Downpipe shoe</li><li>Wall vent hood</li><li>Louvred vent panel</li><li>Door awning</li><li>Bollard</li><li>Wall-mounted hand rail</li><li>Sign bracket</li><li>Surface conduit run</li><li>Meter box</li><li>Planter tub</li><li>Caged roof ladder</li>
+    </ul>
+    <h3>Meet the nine advisors</h3>
+    <p class="section-sub">A hall is a building until somebody in it will answer a question. Nine advisors stand in the rooms and on the campus green, each able to answer exactly 35 questions between them. An advisor is a scripted guide, not an instructor and not an AI: no model runs behind one, and nothing is generated at view time. An answer is either <em>say</em> (written, cited) or <em>read</em> (bound to a live record, such as the PPE conditions, a seat rubric, or a hall's rooms). Twenty-one of the 35 topics carry no words. Advisors are not scored, and no grader reads advisor state.</p>
+    <ul>
+      <li>🧭 <strong>Orientation guide</strong> — hall door — “What is this hall?”</li>
+      <li>🦺 <strong>Safety steward</strong> — safety room — PPE, hazards, light, air, noise — “Can I refuse the work?”</li>
+      <li>🧰 <strong>Crib keeper</strong> — tools room</li>
+      <li>📐 <strong>Layout hand</strong> — layout room — control points</li>
+      <li>🔍 <strong>Inspector</strong> — inspection room — “Can I talk my way to a pass?”</li>
+      <li>📋 <strong>Foreman</strong> — coordination room — shift brief, walkaround, hand-offs</li>
+      <li>🗂️ <strong>Records clerk</strong> — documentation room — progress, certification, school partners</li>
+      <li>👷 <strong>Operator</strong> — at the running seat's own yard — task, controls, gauges, rubric, walkaround, reference procedure</li>
+      <li>📡 <strong>Dispatcher</strong> — campus green — campus districts, other campuses, nearby anchors; 10- and 15-minute walk bands (800 m / 1,200 m)</li>
+    </ul>
+    <h3>Interiors and custom spaces</h3>
+    <p class="section-sub">Six authored custom spaces — a welding bay, a rigging yard, an electrical lab, a scaffold court, a flipped classroom, a crane simulator bay — with floor plans drawn at 40 px/m. Interiors hold 29 props over 7 families, 5,082 instances across 1,221 rooms; wall runs first, then authored islands with a 1.5 m aisle; and the 11 room strands mirror the 11 skill strands (coordination, documentation, inspection, layout, leadership, machines, materials, procedure, safety, tools, troubleshooting).</p>
+  </section>
+
   <!-- ============ HONEST STATUS ============ -->
   <section class="status-note" aria-labelledby="status-title">
     <h2 id="status-title">About this entry — read first</h2>
@@ -157,6 +257,9 @@
   <p>Owned by AGI Future Foundation PBC.</p>
   <p class="footer-note">Staging VR entry for www.agi.lease — not yet live. Serves from GitHub Pages repo <code>AGIFutureFoundation/agi.lease</code> once approved.</p>
 </footer>
+
+<button type="button" id="ui-hide-all" aria-pressed="false" title="Hide all panels (H)">👁 Hide UI (H)</button>
+<div id="ui-restore-bar" hidden aria-label="Hidden panels"></div>
 
 <script src="vendor/three.min.js"></script>
 <script src="app.js"></script>

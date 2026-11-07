@@ -4,8 +4,13 @@
  * tap selection, waypoint flyover, WebXR session entry). It does NOT import
  * @iwsdk/core and is NOT built with IWSDK.
  * Performance budget for mobile GPUs: 1 instanced building mesh (~48),
- * 1 instanced path-marker mesh, ground, gate, orb. Pixel ratio capped
+ * 1 instanced path-marker mesh, ground, gate, orb, plus 11 sim markers,
+ * 8 district markers, 9 advisor orbs, 24 instanced bollards and a gate
+ * stoop (all small, shared materials). Pixel ratio capped
  * (2 desktop, 1.5 on coarse-pointer devices). No textures, no external assets.
+ * Sim / district / advisor names come from the Trade Craft Academy spec
+ * (ACP v3.2) and the Holodeck fabric (my-fabric/holodeck.json): 11 sims,
+ * 8 districts / 111 halls, 9 scripted advisors answering 35 questions.
  */
 (function () {
   'use strict';
@@ -23,7 +28,96 @@
   var isCoarse = window.matchMedia('(pointer: coarse)').matches;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
+  function setStatus(msg) {
+    // Write into the status pill's BODY only — its minimise/close
+    // controls live beside it and must survive status updates.
+    var t = statusEl && statusEl.querySelector('.panel-body');
+    if (t) t.textContent = msg; else if (statusEl) statusEl.textContent = msg;
+  }
+
+  /* ---- UI controls (VR fix 2026-11-07): every panel gets close (×),
+     minimise (–, collapsed header bar), and size cycle (⤢ S/M/L);
+     a global Hide-UI toggle (button + H key) hides all panels at once
+     for a clear view, leaving a minimal restore bar visible.
+     DOM panels only — in an immersive-VR session the browser does not
+     render these DOM panels, so nothing changes there.
+     Runs before the WebGL check so the controls also work on the
+     no-WebGL fallback path. ---- */
+  var SIZES = ['ui-size-s', 'ui-size-m', 'ui-size-l'];
+  var hideAllBtn = document.getElementById('ui-hide-all');
+  var restoreBar = document.getElementById('ui-restore-bar');
+  var uiPanels = Array.prototype.slice.call(document.querySelectorAll('[data-ui-panel]'));
+  function panelLabel(p) { return p.getAttribute('data-panel-label') || p.id || 'Panel'; }
+  function syncRestoreBar() {
+    if (!restoreBar) return;
+    var closed = uiPanels.filter(function (p) { return p.classList.contains('is-hidden'); });
+    var allHidden = document.body.classList.contains('ui-all-hidden');
+    restoreBar.innerHTML = '';
+    if (!closed.length && !allHidden) { restoreBar.hidden = true; return; }
+    restoreBar.hidden = false;
+    if (allHidden) {
+      var showAll = document.createElement('button');
+      showAll.type = 'button'; showAll.className = 'restore-all';
+      showAll.textContent = 'Show all panels';
+      showAll.addEventListener('click', showAllPanels);
+      restoreBar.appendChild(showAll);
+    }
+    closed.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Show: ' + panelLabel(p);
+      b.addEventListener('click', function () { showPanel(p); });
+      restoreBar.appendChild(b);
+    });
+  }
+  function closePanel(p) {
+    p.classList.add('is-hidden'); p.hidden = true; syncRestoreBar();
+  }
+  function showPanel(p) {
+    p.classList.remove('is-hidden'); p.classList.remove('is-collapsed');
+    p.hidden = false; // an explicit Show always unhides, whatever hid it before
+    var minBtn = p.querySelector('[data-ui-min]');
+    if (minBtn) minBtn.textContent = '–';
+    syncRestoreBar();
+  }
+  function showAllPanels() {
+    document.body.classList.remove('ui-all-hidden');
+    if (hideAllBtn) { hideAllBtn.textContent = '👁 Hide UI (H)'; hideAllBtn.setAttribute('aria-pressed', 'false'); }
+    uiPanels.forEach(function (p) { if (p.classList.contains('is-hidden')) showPanel(p); });
+    syncRestoreBar();
+  }
+  function hideAllPanels() {
+    document.body.classList.add('ui-all-hidden');
+    if (hideAllBtn) { hideAllBtn.textContent = '👁 Show UI (H)'; hideAllBtn.setAttribute('aria-pressed', 'true'); }
+    syncRestoreBar();
+  }
+  function toggleAllUi() {
+    if (document.body.classList.contains('ui-all-hidden')) showAllPanels(); else hideAllPanels();
+  }
+  function initUiPanels() {
+    uiPanels.forEach(function (p) {
+      var sizeBtn = p.querySelector('[data-ui-size]');
+      if (sizeBtn) sizeBtn.addEventListener('click', function () {
+        var cur = SIZES.findIndex(function (s) { return p.classList.contains(s); });
+        SIZES.forEach(function (s) { p.classList.remove(s); });
+        p.classList.add(SIZES[(cur + 1) % SIZES.length]);
+      });
+      var minBtn = p.querySelector('[data-ui-min]');
+      if (minBtn) minBtn.addEventListener('click', function () {
+        var collapsed = p.classList.toggle('is-collapsed');
+        minBtn.textContent = collapsed ? '+' : '–';
+        minBtn.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Minimise ') + panelLabel(p) + ' panel');
+      });
+      var closeBtn = p.querySelector('[data-ui-close]');
+      if (closeBtn) closeBtn.addEventListener('click', function () { closePanel(p); });
+    });
+    if (hideAllBtn) hideAllBtn.addEventListener('click', toggleAllUi);
+    window.addEventListener('keydown', function (e) {
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.key === 'h' || e.key === 'H') toggleAllUi();
+    });
+    syncRestoreBar();
+  }
+  initUiPanels();
 
   /* ---------- WebGL availability: honest fallback, never a blank page ---------- */
   var gl = null;
@@ -144,6 +238,129 @@
   orbLight.position.copy(orb.position);
   scene.add(orbLight);
 
+  /* ---------- Tappable markers: sims, districts, advisors ---------- */
+  var pickables = [];
+  function showCard(title, text) {
+    districtName.textContent = title;
+    districtText.textContent = text;
+    // Tapping a marker re-opens the card if it was closed on its own;
+    // it does not override a global Hide-UI.
+    if (!document.body.classList.contains('ui-all-hidden')) showPanel(districtCard);
+    else { districtCard.classList.remove('is-hidden', 'is-collapsed'); districtCard.hidden = false; syncRestoreBar(); }
+  }
+
+  /* The 11 simulator seats — cyan octahedra in a ring on the plaza, the
+   * Simulator Yard at the centre of the Holodeck. Each has a scripted
+   * reference operator; boom lift and overhead crane have in-headset
+   * control mapping. */
+  var SIMS = [
+    { name: 'Tower Crane Lift', kind: 'machine' },
+    { name: 'Excavator Trench Cut', kind: 'machine' },
+    { name: 'Forklift Yard Run', kind: 'driving' },
+    { name: 'Weld Bead Run', kind: 'process' },
+    { name: 'Scaffold Bay Build', kind: 'process' },
+    { name: 'Rigging Signal Call', kind: 'process' },
+    { name: 'Load Chart Judgment', kind: 'process' },
+    { name: 'Pressure Washer Surface Clean', kind: 'process' },
+    { name: 'Airless Paint Sprayer Finish', kind: 'process' },
+    { name: 'Boom Lift Basket Work', kind: 'machine' },
+    { name: 'Overhead Crane Shop Move', kind: 'machine' }
+  ];
+  var simGeo = new THREE.OctahedronGeometry(0.7);
+  var simMat = new THREE.MeshBasicMaterial({ color: 0x43c59e });
+  SIMS.forEach(function (s, idx) {
+    var a = (idx / SIMS.length) * Math.PI * 2;
+    var m = new THREE.Mesh(simGeo, simMat);
+    m.position.set(Math.sin(a) * 5, 0.9, Math.cos(a) * 5);
+    var extra = (s.name === 'Boom Lift Basket Work' || s.name === 'Overhead Crane Shop Move')
+      ? ' In-headset control mapping.' : '';
+    m.userData.title = s.name;
+    m.userData.text = 'A ' + s.kind + ' seat in the Simulator Yard at the centre of the Holodeck — an operable training seat with a scripted reference operator.' + extra;
+    scene.add(m);
+    pickables.push(m);
+  });
+
+  /* The 8 Holodeck districts — gold spheres ringing the Holodeck gate.
+   * Each hall is a model built from its real room plan; rooms are tinted
+   * by skill strand. Cyan course strip = real training stations back the
+   * course (11 halls); amber = draft outline (100 halls). */
+  var HOLODECK_DISTRICTS = [
+    { name: 'Structural District', halls: 12 },
+    { name: 'Envelope & Finish District', halls: 21 },
+    { name: 'Building Systems District', halls: 18 },
+    { name: 'Energy & Utilities District', halls: 17 },
+    { name: 'Earthworks & Plant District', halls: 12 },
+    { name: 'Heavy Industry District', halls: 10 },
+    { name: 'Transport & Mobility District', halls: 10 },
+    { name: 'Survey, Safety & Environment District', halls: 11 }
+  ];
+  var distGeo = new THREE.SphereGeometry(0.8, 16, 12);
+  var distMat = new THREE.MeshBasicMaterial({ color: 0xe8c85a });
+  HOLODECK_DISTRICTS.forEach(function (d, idx) {
+    var a = (idx / HOLODECK_DISTRICTS.length) * Math.PI * 2;
+    var m = new THREE.Mesh(distGeo, distMat);
+    m.position.set(26 + Math.sin(a) * 8, 1.4, -20 + Math.cos(a) * 8);
+    m.userData.title = d.name;
+    m.userData.text = 'One of the 8 Holodeck districts — ' + d.halls + ' union halls. Each hall is a model built from its real room plan; rooms are tinted by skill strand.';
+    scene.add(m);
+    pickables.push(m);
+  });
+
+  /* The 9 scripted advisors — green orbs lining the guide path. An advisor
+   * is a scripted guide, not an instructor and not an AI: no model runs
+   * behind one. Between them they answer exactly 35 questions; answers are
+   * say (written, cited) or read (bound to a live record). 21 of the 35
+   * topics carry no words. Advisors are not scored. */
+  var ADVISORS = [
+    { name: 'Orientation guide', room: 'hall door', ask: '“What is this hall?”' },
+    { name: 'Safety steward', room: 'safety room', ask: 'PPE, hazards, light, air, noise — “Can I refuse the work?”' },
+    { name: 'Crib keeper', room: 'tools room', ask: 'Stands in the tools room.' },
+    { name: 'Layout hand', room: 'layout room', ask: 'Control points.' },
+    { name: 'Inspector', room: 'inspection room', ask: '“Can I talk my way to a pass?”' },
+    { name: 'Foreman', room: 'coordination room', ask: 'Shift brief, walkaround, hand-offs.' },
+    { name: 'Records clerk', room: 'documentation room', ask: 'Progress, certification, school partners.' },
+    { name: 'Operator', room: 'the running seat’s own yard', ask: 'Task, controls, gauges, rubric, walkaround, reference procedure.' },
+    { name: 'Dispatcher', room: 'campus green', ask: 'Campus districts, other campuses, nearby anchors; 10- and 15-minute walk bands (800 m / 1,200 m).' }
+  ];
+  var advGeo = new THREE.SphereGeometry(0.45, 14, 10);
+  var advMat = new THREE.MeshBasicMaterial({ color: 0x2fbf71 });
+  ADVISORS.forEach(function (adv, idx) {
+    var t = (idx + 0.5) / ADVISORS.length;
+    var px = -26 + t * 52, pz = 6 - t * 26;
+    var m = new THREE.Mesh(advGeo, advMat);
+    m.position.set(px + 0.98, 1.0, pz + 1.97); // offset beside the amber path
+    m.userData.title = adv.name;
+    m.userData.text = 'Scripted advisor — ' + adv.room + '. ' + adv.ask;
+    scene.add(m);
+    pickables.push(m);
+  });
+
+  /* Building-kit street furniture: bollards lining the guide path and an
+   * entrance stoop at the Holodeck gate. Bollard and Entrance stoop are
+   * two of the kit's 18 pieces (43 primitives, 556 triangles total). */
+  var bollardGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.9, 8);
+  var bollardMat = new THREE.MeshStandardMaterial({ color: 0x3a4450, roughness: 0.8 });
+  var bollards = new THREE.InstancedMesh(bollardGeo, bollardMat, 24);
+  for (i = 0; i < 12; i++) {
+    var s = i / 11;
+    var bx = -26 + s * 52, bz = 6 - s * 26;
+    dummy.position.set(bx + 0.98, 0.45, bz + 1.97);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    bollards.setMatrixAt(i * 2, dummy.matrix);
+    dummy.position.set(bx - 0.98, 0.45, bz - 1.97);
+    dummy.updateMatrix();
+    bollards.setMatrixAt(i * 2 + 1, dummy.matrix);
+  }
+  bollards.instanceMatrix.needsUpdate = true;
+  scene.add(bollards);
+  var stoop = new THREE.Mesh(
+    new THREE.BoxGeometry(3, 0.5, 2),
+    new THREE.MeshStandardMaterial({ color: 0x8a8f98, roughness: 0.9 })
+  );
+  stoop.position.set(26, 0.25, -20);
+  scene.add(stoop);
+
   /* ---------- Camera: orbit + zoom + tweened waypoints ---------- */
   var orbit = { theta: 0.65, phi: 1.05, radius: 46, target: HOME.target.clone() };
   var tween = null; // {fromPos,toPos,fromTg,toTg,start,dur}
@@ -212,24 +429,27 @@
     tween = null; autoRotate = false;
   }, { passive: false });
 
-  /* Tap: raycast the city, show the district card. */
+  /* Tap: raycast the markers first (sims / districts / advisors), then
+   * the city, and show the info card. */
   var raycaster = new THREE.Raycaster();
   var ndc = new THREE.Vector2();
   function tapAt(e) {
     var r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
+    var markerHit = raycaster.intersectObjects(pickables, false)[0];
+    if (markerHit) {
+      showCard(markerHit.object.userData.title, markerHit.object.userData.text);
+      return;
+    }
     var hit = raycaster.intersectObject(city, false)[0];
     if (hit) {
       var d = districtFor(hit.point.x, hit.point.z);
-      districtName.textContent = d.name;
-      districtText.textContent = d.text;
-      districtCard.hidden = false;
+      showCard(d.name, d.text);
     }
   }
-  document.getElementById('district-close').addEventListener('click', function () {
-    districtCard.hidden = true;
-  });
+  // The district card's × button is wired by initUiPanels (data-ui-close);
+  // tapping a marker re-opens the card via showCard.
 
   /* ---------- Guided steps ---------- */
   function markStep(n) {
@@ -253,9 +473,7 @@
           orb.scale.setScalar(1.6);
           setTimeout(function () { orb.scale.setScalar(1); }, 2200);
           setStatus('Guide orb: follow the amber markers to the green Holodeck gate.');
-          districtName.textContent = 'Your guide';
-          districtText.textContent = 'The amber orb marks the path through the city and waits at the Holodeck gate. Step 3 walks you through.';
-          districtCard.hidden = false;
+          showCard('Your guide', 'The amber orb marks the path through the city and waits at the Holodeck gate. Step 3 walks you through.');
         }
       });
     });
@@ -275,7 +493,12 @@
         pill.classList.add('is-active');
         modeHint.textContent = hints[pill.getAttribute('data-mode')] || hints.desktop;
         var target = document.getElementById('mode-' + pill.getAttribute('data-mode'));
-        if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        if (target) {
+          // If the mode card's section was closed, re-open it before scrolling to it.
+          var section = target.closest('[data-ui-panel]');
+          if (section && section.classList.contains('is-hidden')) showPanel(section);
+          target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        }
       });
     });
   }
