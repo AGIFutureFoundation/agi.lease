@@ -1,25 +1,164 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartCiti.X WorldForge</title><style>:root{--bg:#f7f7f4;--fg:#1b1d1f;--muted:#5d6166;--line:#d9dad5;--accent:#0b6e4f}
-@media (prefers-color-scheme:dark){:root{--bg:#121416;--fg:#e8e9e6;--muted:#a3a7ab;--line:#2b2f33;--accent:#43c59e}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:760px;margin:0 auto;padding:40px 16px}h1{font-size:1.7rem;margin:0 0 .3rem}p.sub{color:var(--muted);margin:0 0 1.6rem}
-a{color:var(--accent)}ul.links{list-style:none;padding:0;margin:0}ul.links li{border-top:1px solid var(--line);padding:14px 0}
-ul.links li span{display:block;color:var(--muted);font-size:.92rem}footer{margin-top:2rem;color:var(--muted);font-size:.85rem}code{font-size:.9em}</style></head>
-<body><main><h1>SmartCiti.X WorldForge</h1><p class="sub">Agentic virtual worlds · Powered by AGI Corp</p>
-<ul class="links">
-<li><a href="worldforge/viewer.html">WorldForge viewer</a><span>Walk the worlds: Master Cards, buildings, avatars and landmarks, in 3-D (three.js from cdn.jsdelivr.net).</span></li>
-<li><a href="consoles/worldforge/">WorldForge console</a><span>Every world&#x27;s cards, rights, avatars and voice lines, one page.</span></li>
-<li><a href="worldforge/review/out/whitepaper.html">Review whitepaper</a><span>The review round, with its film and captions.</span></li>
-<li><a href="earth/index.html">Earth Training Worlds</a><span>544 worlds on real Earth maps: industry hubs, NOLA, SF Bay, and DAO worlds with ROS 2 robots.</span></li>
-<li><a href="earth/video-gallery.html">Video Gallery</a><span>3-second flyovers captured from the live world pages.</span></li>
-<li><a href="earth/console.html">Earth Worlds Console</a><span>Every world with geo/video/content status and deep links.</span></li>
-<li><a href="earth/datasets.html">Datasets (x402)</a><span>ROS 2 training data: free samples, USDC-paid episodes on Base mainnet.</span></li>
-<li><a href="earth/live-dashboard.html">Live Dashboard</a><span>D3/Chart graphs over worlds, videos, geo datasets and the datasets API.</span></li>
-<li><a href="earth/gallery.html">World Gallery</a><span>Visual gallery of Earth training worlds.</span></li>
-<li><a href="links.html">All Pages Directory</a><span>Every published page with its live URL, generated at build time.</span></li>
-<li><a href="worldforge/whitepaper/out/index.html">WorldForge whitepaper</a><span>Features, roadmap and stack.</span></li>
-<li><a href="worldforge/out/overview/">World overviews</a><span>One overview per world.</span></li>
-</ul>
-<footer>Agents operate; people govern. Every world is coming soon; the on-chain Master Cards are draft metadata, not deployed and not minted.
-Owned by AGI Future Foundation PBC.</footer></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartCiti.X WorldForge — VR Entry · agi.lease</title>
+<meta name="description" content="Enter the SmartCiti.X WorldForge: a guided VR entry to the SmartCiti.X Holodeck and learner world. Works in a VR headset, desktop browser, or on mobile.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#guide">Skip to the guided path</a>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top">▲ SmartCiti.X WorldForge</a>
+    <ul class="nav-links">
+      <li><a href="#guide">Guided path</a></li>
+      <li><a href="#modes">Ways to enter</a></li>
+      <li><a href="#explore">Explore</a></li>
+      <li><a class="nav-cta" href="https://agifuturefoundation.github.io/worlds-3d/">Enter the Holodeck ↗</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- ============ HERO / MAGIC WINDOW ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="scene-wrap">
+      <canvas id="scene" aria-label="Interactive 3-D preview of the WorldForge city. Drag to look around; tap a building to learn which district it belongs to."></canvas>
+      <div class="scene-fallback" id="webgl-fallback" hidden>
+        <h2>3-D preview unavailable here</h2>
+        <p>Your browser or device could not start WebGL, so the live 3-D preview is off.
+           Everything below still works — take the guided path or jump straight into the Holodeck.</p>
+        <p><a class="btn btn-primary" href="https://agifuturefoundation.github.io/worlds-3d/">Enter the Holodeck ↗</a></p>
+      </div>
+      <div class="scene-overlay">
+        <p class="eyebrow">agi.lease · SmartCiti.X WorldForge</p>
+        <h1 id="hero-title">Step inside the WorldForge.</h1>
+        <p class="lede">The entry to the SmartCiti.X Holodeck and learner world.
+           Look around below, meet the guide, then walk through the gate.</p>
+        <div class="mode-pills" role="group" aria-label="Choose how you enter">
+          <button type="button" class="pill is-active" data-mode="desktop">🖥️ Desktop</button>
+          <button type="button" class="pill" data-mode="mobile">📱 Mobile</button>
+          <button type="button" class="pill" data-mode="vr">🥽 VR headset</button>
+        </div>
+        <p class="mode-hint" id="mode-hint">Desktop: drag to orbit · scroll to zoom · click a building to identify its district.</p>
+      </div>
+      <div class="scene-status" id="scene-status" role="status">Loading the world…</div>
+    </div>
+
+    <div class="info-card" id="district-card" hidden>
+      <button type="button" class="info-close" id="district-close" aria-label="Close district info">×</button>
+      <h2 id="district-name">District</h2>
+      <p id="district-text"></p>
+    </div>
+  </section>
+
+  <!-- ============ GUIDED PATH: 3 STEPS ============ -->
+  <section class="guide" id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Your guided path — three steps in</h2>
+    <p class="section-sub">No account, no download. Each step takes seconds.</p>
+    <ol class="steps">
+      <li class="step" id="step-1">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h3>See the world</h3>
+        <p>Take a slow flyover of the city: industry hubs, NOLA, SF Bay, and DAO worlds —
+           the same Earth training worlds the WorldForge is built on.</p>
+        <button type="button" class="btn" data-step="1">▶ Start the flyover</button>
+      </li>
+      <li class="step" id="step-2">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h3>Meet the guide</h3>
+        <p>Follow the glowing guide orb. It marks the path through the city and waits at the
+           Holodeck gate, ready to walk you in.</p>
+        <button type="button" class="btn" data-step="2">✦ Meet the guide</button>
+      </li>
+      <li class="step" id="step-3">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h3>Enter the Holodeck</h3>
+        <p>Step through to the live 3-D Holodeck — the full learner world with its
+           worlds, coaches, and training spaces.</p>
+        <a class="btn btn-primary" href="https://agifuturefoundation.github.io/worlds-3d/">Enter the Holodeck ↗</a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ THREE MODES ============ -->
+  <section class="modes" id="modes" aria-labelledby="modes-title">
+    <h2 id="modes-title">Three ways to enter</h2>
+    <div class="mode-grid">
+      <article class="mode-card" id="mode-vr">
+        <h3>🥽 VR headset</h3>
+        <p>On a WebXR headset (e.g. Quest), open this page in the headset browser and tap
+           <strong>Enter VR</strong>. You’ll step into the entry scene at floor scale.</p>
+        <p class="pattern-note">IWSDK-patterned entry — this page follows IWSDK interaction
+           patterns (ray/gaze-style selection, teleport-style waypoints). It does not import
+           <code>@iwsdk/core</code> and is not built with IWSDK.</p>
+        <button type="button" class="btn btn-primary" id="enter-vr">Enter VR</button>
+        <p class="vr-status" id="vr-status" role="status">Checking this device for WebXR…</p>
+      </article>
+
+      <article class="mode-card" id="mode-desktop">
+        <h3>🖥️ Desktop browser (WebGL)</h3>
+        <p>The magic-window scene above renders in any modern desktop browser with WebGL.
+           Drag to orbit, scroll to zoom, click a building to identify its district.
+           If WebGL is unavailable, the page falls back to text and links — nothing is lost.</p>
+        <p class="mode-fact">Verified locally: page loads and scene code parses; a real WebGL
+           render still needs a real desktop browser — see the verification note below.</p>
+      </article>
+
+      <article class="mode-card" id="mode-mobile">
+        <h3>📱 Mobile (touch)</h3>
+        <p>On phones and tablets the same scene runs touch-first: one finger drags to look
+           around, pinch zooms, and a tap on a building identifies its district.
+           Big buttons, responsive layout, and a light scene (one instanced building mesh,
+           capped pixel ratio) keep it smooth on mobile GPUs.</p>
+        <p class="mode-fact">Real mobile rendering still needs a real phone — see the
+           verification note below.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ EXPLORE (live agi.lease directory, preserved) ============ -->
+  <section class="explore" id="explore" aria-labelledby="explore-title">
+    <h2 id="explore-title">Explore the WorldForge</h2>
+    <p class="section-sub">Everything the live agi.lease home page links to — kept, not replaced.</p>
+    <ul class="links">
+      <li><a href="https://www.agi.lease/worldforge/viewer.html">WorldForge viewer</a><span>Walk the worlds: Master Cards, buildings, avatars and landmarks, in 3-D.</span></li>
+      <li><a href="https://www.agi.lease/consoles/worldforge/">WorldForge console</a><span>Every world’s cards, rights, avatars and voice lines, one page.</span></li>
+      <li><a href="https://www.agi.lease/worldforge/review/out/whitepaper.html">Review whitepaper</a><span>The review round, with its film and captions.</span></li>
+      <li><a href="https://www.agi.lease/earth/index.html">Earth Training Worlds</a><span>544 worlds on real Earth maps: industry hubs, NOLA, SF Bay, and DAO worlds with ROS 2 robots.</span></li>
+      <li><a href="https://www.agi.lease/earth/video-gallery.html">Video Gallery</a><span>3-second flyovers captured from the live world pages.</span></li>
+      <li><a href="https://www.agi.lease/earth/console.html">Earth Worlds Console</a><span>Every world with geo/video/content status and deep links.</span></li>
+      <li><a href="https://www.agi.lease/earth/datasets.html">Datasets (x402)</a><span>ROS 2 training data: free samples, USDC-paid episodes on Base mainnet.</span></li>
+      <li><a href="https://www.agi.lease/earth/live-dashboard.html">Live Dashboard</a><span>Graphs over worlds, videos, geo datasets and the datasets API.</span></li>
+      <li><a href="https://www.agi.lease/earth/gallery.html">World Gallery</a><span>Visual gallery of Earth training worlds.</span></li>
+      <li><a href="https://www.agi.lease/links.html">All Pages Directory</a><span>Every published page with its live URL, generated at build time.</span></li>
+      <li><a href="https://www.agi.lease/worldforge/whitepaper/out/index.html">WorldForge whitepaper</a><span>Features, roadmap and stack.</span></li>
+      <li><a href="https://www.agi.lease/worldforge/out/overview/">World overviews</a><span>One overview per world.</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ HONEST STATUS ============ -->
+  <section class="status-note" aria-labelledby="status-title">
+    <h2 id="status-title">About this entry — read first</h2>
+    <ul>
+      <li><strong>SmartCiti.X is proposed, not formed.</strong> It is not incorporated, funded, or offered. Any figures discussed elsewhere are illustrative only.</li>
+      <li><strong>No residency is offered here.</strong> No venue, price, date, or partner is stated on this page, and none should be inferred.</li>
+      <li><strong>Worlds are coming soon.</strong> Agents operate; people govern. The on-chain Master Cards are draft metadata, not deployed and not minted.</li>
+      <li><strong>Verification:</strong> this staging page was checked on a local dev server in this environment, which has no WebGL. The 3-D scene, mobile touch, and VR headset paths still need a real phone, a real WebGL browser, and a real Quest before they can be called verified.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Agents operate; people govern. Every world is coming soon; the on-chain Master Cards are draft metadata, not deployed and not minted.</p>
+  <p>Owned by AGI Future Foundation PBC.</p>
+  <p class="footer-note">Staging VR entry for www.agi.lease — not yet live. Serves from GitHub Pages repo <code>AGIFutureFoundation/agi.lease</code> once approved.</p>
+</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
